@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Insurance Denial Appeal Generator</title>
+    <style>
+        body { font-family: monospace; max-width: 900px; margin: 40px auto; padding: 0 20px; background: #f5f5f5; }
+        h1 { border-bottom: 2px solid #333; padding-bottom: 10px; }
+        form { background: #fff; padding: 20px; border: 1px solid #ccc; margin-bottom: 20px; }
+        input[type="file"] { margin: 10px 0; }
+        button { background: #333; color: #fff; padding: 10px 20px; border: none; cursor: pointer; font-family: monospace; font-size: 14px; }
+        button:hover { background: #555; }
+        .error { background: #fdd; border: 1px solid #c00; padding: 10px; color: #900; }
+        .section { background: #fff; border: 1px solid #ccc; padding: 20px; margin-bottom: 20px; }
+        .section h2 { margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+        pre { white-space: pre-wrap; word-wrap: break-word; background: #f9f9f9; padding: 15px; border: 1px solid #ddd; overflow-x: auto; }
+        .meta { color: #666; font-size: 12px; margin-bottom: 10px; }
+        .copy-btn { background: #666; font-size: 12px; padding: 5px 10px; float: right; }
+        .copy-btn:hover { background: #888; }
+        .spinner { display: none; }
+        .spinner.active { display: inline-block; }
+        .warning { background: #fff3cd; border: 1px solid #ffc107; padding: 10px; margin-bottom: 15px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>Insurance Denial Appeal Generator</h1>
+    <p>Upload a PDF of an insurance denial letter or policy document. This tool extracts the text, identifies the denial reason, finds relevant policy language, and drafts an appeal letter that cites the insurer's own words back at them.</p>
+
+    <div class="warning">
+        <strong>Disclaimer:</strong> This tool generates a <em>draft</em> appeal letter. Review it carefully, fill in the placeholders, and consult with a healthcare advocate or attorney before sending. This is not legal advice.
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" id="upload-form">
+        <label for="pdf"><strong>Upload PDF:</strong></label><br>
+        <input type="file" name="pdf" id="pdf" accept=".pdf" required><br><br>
+        <button type="submit" id="submit-btn">Analyze &amp; Generate Appeal</button>
+        <span class="spinner" id="spinner"> Processing... (this takes 30-60 seconds)</span>
+    </form>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+    <div class="meta">
+        Extracted {{ result.page_count }} page(s), {{ result.char_count }} characters.
+    </div>
+
+    <div class="section">
+        <h2>Document Analysis</h2>
+        <pre>{{ result.analysis }}</pre>
+    </div>
+
+    <div class="section">
+        <h2>
+            Draft Appeal Letter
+            <button class="copy-btn" onclick="copyAppeal()">Copy to Clipboard</button>
+        </h2>
+        <pre id="appeal-text">{{ result.appeal_letter }}</pre>
+    </div>
+    {% endif %}
+
+    <script>
+        document.getElementById('upload-form').addEventListener('submit', function() {
+            document.getElementById('submit-btn').disabled = true;
+            document.getElementById('submit-btn').textContent = 'Processing...';
+            document.getElementById('spinner').classList.add('active');
+        });
+
+        function copyAppeal() {
+            const text = document.getElementById('appeal-text').textContent;
+            navigator.clipboard.writeText(text).then(function() {
+                const btn = document.querySelector('.copy-btn');
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy to Clipboard', 2000);
+            });
+        }
+    </script>
+</body>
+</html>
